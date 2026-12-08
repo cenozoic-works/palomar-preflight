@@ -1,0 +1,30 @@
+name: preflight
+run-name: preflight ${{ inputs.entry }} ${{ inputs.commit }}
+on:
+  workflow_dispatch:
+    inputs:
+      commit:
+        description: Full commit on the candidate branch
+        required: true
+        type: string
+      entry:
+        description: Palomar entry directory name
+        required: true
+        type: string
+      request_id:
+        description: 12 lowercase alphanumeric characters
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  palomar-preflight:
+    uses: PalomarRegistry/PalomarSubmission/.github/workflows/submission.yml@e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+    with:
+      repository: ${{ github.repository }}
+      commit: ${{ inputs.commit }}
+      pipeline_commit: e54accd4d2753bddebc7a485cad6f6ca73ec6df5
+      request_id: ${{ inputs.request_id }}
+      mode: full
+      execution_profile: palomar-standard-v1
+      options: ${{ format('{{"comparator_config_path":"Palomar/{0}/comparator.json","formalization_metadata_path":"Palomar/{0}/formalization.yaml","authorization_relationship":"I am a responsible author or maintainer"}}', inputs.entry) }}
